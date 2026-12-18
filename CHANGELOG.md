@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.3.0] - 2026-12-18
+
+### AISCAD `.scadz` 物理运动仿真与完善方案落地 / AISCAD Physics Simulation & Engineering Upgrade
+- **AISCAD 原生 `.scadz` 与物理仿真 GIF**：为全部参数化 CAD 资产添加 `.scadz` 工程包，并构建多部件刚体物理仿真总装 [`aiscad/VLS_AGV_AISCAD_Sim.scadz`](./aiscad/VLS_AGV_AISCAD_Sim.scadz)，在 AISCAD Studio 0.2.1 (`Rapier3D`) 实测通过并录制动态仿真 [`aiscad/vls_agv_aiscad_sim.gif`](./aiscad/vls_agv_aiscad_sim.gif)。
+- 明确双板职责解耦：`CameraWebServer.ino` 默认通过 `#define ENABLE_CAM_BOARD_STEPPER 0` 仅专注 Wi-Fi MJPEG 图传；运动统一由 `esp32s3_stepper_ble.ino` 负责。
+- 在 `esp32s3_stepper_ble.ino` 中补齐 **GX80 垂直滚珠丝杠升降指令 `LIFT <0..700>` / `HOME_LIFT`（含上下限位开关互锁）、第五层旋转台指令 `TURN <0..360>` 与 `ESTOP` 全轴急停**。
+- 新增 ROS 2 `cmd_vel` 桥接器 [`软件/xunji/ros2_cmd_vel_bridge.py`](./软件/xunji/ros2_cmd_vel_bridge.py)、整车 [`urdf/vls_agv.urdf`](./urdf/vls_agv.urdf)、相机支架 [`cad_parametric/stl/agv_cam_and_2020_bracket.stl`](./cad_parametric/stl/agv_cam_and_2020_bracket.stl) 及 ESP32-S3 编译 CI。
+
 ## [v1.2.0] - 2026-12-18
 
 ### 深度代码优化、参数化设计与全套工程方案 / Code, Design & Turnkey Solution Upgrade

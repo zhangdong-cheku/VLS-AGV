@@ -96,6 +96,45 @@ typedef struct {
 // 初始化左右电机状态
 MotorState rightMotor = {false, R_FORWARD, 0, 0, R_STEP_PIN, R_DIR_PIN, LOW, false, STEP_DELAY};
 MotorState leftMotor = {false, L_FORWARD, 0, 0, L_STEP_PIN, L_DIR_PIN, LOW, false, STEP_DELAY};
+// === v1.3.0 新增：GX80 垂直滚珠丝杠升降轴、中空旋转台与硬件限位/急停引脚 ===
+#define LIFT_STEP_PIN      15   // GX80 升降步进脉冲
+#define LIFT_DIR_PIN       16   // GX80 升降方向
+#define LIFT_ENABLE_PIN    17   // GX80 升降使能（低电平有效）
+#define LIFT_LIMIT_MIN_PIN 18   // 下限位常闭开关（触发拉低 INPUT_PULLUP）
+#define LIFT_LIMIT_MAX_PIN 21   // 上限位常闭开关（700 mm 行程顶限位）
+#define TURN_SERVO_PIN     38   // 第五层中空旋转台 PWM 控制引脚 (50Hz LEDC CH4)
+#define HW_ESTOP_PIN       47   // 24V 动力回路急停状态监测引脚（常闭接地，急停断开拉高）
+
+#define LIFT_UP_DIR        HIGH
+#define LIFT_DOWN_DIR      LOW
+#define LIFT_STEPS_PER_MM  320L // 1605 丝杠 (导程 5mm) @ 1600 脉冲/转 => 320 步/mm
+#define LIFT_MAX_MM        700.0f
+#define TURN_LEDC_CH       4
+
+MotorState liftMotor = {false, LIFT_UP_DIR, 0, 0, LIFT_STEP_PIN, LIFT_DIR_PIN, LOW, false, 180};
+float currentLiftMm = 0.0f;
+float currentTurnDeg = 0.0f;
+bool liftHoming = false;
+
+static void writeTurntableDeg(float deg) {
+  deg = constrain(deg, 0.0f, 360.0f);
+  currentTurnDeg = deg;
+  // 500~2500 us 映射 0~360° 旋转台舵机，14-bit @ 50Hz (20000 us 周期 -> 16384 ticks)
+  uint32_t us = (uint32_t)(500.0f + (deg / 360.0f) * 2000.0f);
+  uint32_t duty = (us * 16384UL) / 20000UL;
+  ledcWrite(TURN_LEDC_CH, duty);
+}
+
+static void emergencyStopAllAxes(const char* reason) {
+  rightMotor.isRunning = false; rightMotor.remainingSteps = 0; rightMotor.isContinuousRunning = false;
+  leftMotor.isRunning = false;  leftMotor.remainingSteps = 0;  leftMotor.isContinuousRunning = false;
+  liftMotor.isRunning = false;  liftMotor.remainingSteps = 0;  liftMotor.isContinuousRunning = false;
+  liftHoming = false;
+  digitalWrite(R_STEP_PIN, LOW);
+  digitalWrite(L_STEP_PIN, LOW);
+  digitalWrite(LIFT_STEP_PIN, LOW);
+}
+
 
 // 命令缓冲区
 String receivedCommand = "";
@@ -404,6 +443,7 @@ void processCommand(String command) {
     leftMotor.isContinuousRunning = true;
     digitalWrite(L_DIR_PIN, leftMotor.direction);
     digitalWrite(L_STEP_PIN, LOW);
+    emergencyStopAllAxes("BLE_DISCONNECT");
     
     printToBoth("✓ 两个电机开始持续前进");
     return;
@@ -637,6 +677,52 @@ void processCommand(String command) {
     return;
   }
   
+  // === v1.3.0 升降滑台 (LIFT <0..700> / HOME_LIFT) 与中空旋转台 (TURN <0..360>) ===
+  if (command == "ESTOP") {
+    emergencyStopAllAxes("ESTOP_CMD");
+    printToBoth("🛑 ESTOP 已触发：底盘与升降轴全部急停");
+    return;
+  }
+  if (command == "HOME_LIFT") {
+    liftHoming = true;
+    liftMotor.direction = LIFT_DOWN_DIR;
+    liftMotor.remainingSteps = (int)(LIFT_MAX_MM * LIFT_STEPS_PER_MM);
+    liftMotor.lastStepTime = micros();
+    liftMotor.stepState = LOW;
+    liftMotor.isRunning = true;
+    digitalWrite(LIFT_DIR_PIN, LIFT_DOWN_DIR);
+    printToBoth("⏬ GX80 升降台开始向下寻零 (触碰下限位自动清零)...");
+    return;
+  }
+  if (command.startsWith("LIFT")) {
+    String arg = command.substring(4);
+    arg.trim();
+    float targetMm = constrain(arg.toFloat(), 0.0f, LIFT_MAX_MM);
+    float deltaMm = targetMm - currentLiftMm;
+    long steps = labs((long)roundf(deltaMm * LIFT_STEPS_PER_MM));
+    if (steps == 0) {
+      printToBoth("✓ 升降台已在目标高度 " + String(currentLiftMm, 1) + " mm");
+      return;
+    }
+    liftMotor.direction = (deltaMm >= 0.0f) ? LIFT_UP_DIR : LIFT_DOWN_DIR;
+    liftMotor.remainingSteps = (int)steps;
+    liftMotor.lastStepTime = micros();
+    liftMotor.stepState = LOW;
+    liftMotor.isRunning = true;
+    digitalWrite(LIFT_DIR_PIN, liftMotor.direction);
+    currentLiftMm = targetMm;
+    printToBoth("↕ 升降台移动至 " + String(targetMm, 1) + " mm (" + String(steps) + " 步)");
+    return;
+  }
+  if (command.startsWith("TURN")) {
+    String arg = command.substring(4);
+    arg.trim();
+    float deg = constrain(arg.toFloat(), 0.0f, 360.0f);
+    writeTurntableDeg(deg);
+    printToBoth("↻ 旋转台转至 " + String(deg, 1) + " deg");
+    return;
+  }
+
   // 未知命令
   printToBoth("未知命令，输入 H 查看帮助信息");
 }
@@ -736,6 +822,16 @@ void setup() {
   // 启用电机（低电平使能）
   digitalWrite(R_ENABLE_PIN, LOW);
   digitalWrite(L_ENABLE_PIN, LOW);
+  // v1.3.0 初始化升降步进、限位开关、急停与旋转台 PWM
+  pinMode(LIFT_STEP_PIN, OUTPUT);   digitalWrite(LIFT_STEP_PIN, LOW);
+  pinMode(LIFT_DIR_PIN, OUTPUT);    digitalWrite(LIFT_DIR_PIN, LOW);
+  pinMode(LIFT_ENABLE_PIN, OUTPUT); digitalWrite(LIFT_ENABLE_PIN, LOW);
+  pinMode(LIFT_LIMIT_MIN_PIN, INPUT_PULLUP);
+  pinMode(LIFT_LIMIT_MAX_PIN, INPUT_PULLUP);
+  pinMode(HW_ESTOP_PIN, INPUT_PULLUP);
+  ledcSetup(TURN_LEDC_CH, 50, 14);
+  ledcAttachPin(TURN_SERVO_PIN, TURN_LEDC_CH);
+  writeTurntableDeg(0.0f);
   
   #if DEBUG_MODE
   Serial.println("========================================");
@@ -795,7 +891,25 @@ void loop() {
     }
   }
   
-  // 更新两个电机的状态 - 非阻塞方式
+  // 更新底盘与升降三轴步进状态 + 限位保护
+  if (liftMotor.isRunning) {
+    if (liftMotor.direction == LIFT_DOWN_DIR && digitalRead(LIFT_LIMIT_MIN_PIN) == LOW) {
+      liftMotor.isRunning = false;
+      liftMotor.remainingSteps = 0;
+      currentLiftMm = 0.0f;
+      liftHoming = false;
+      digitalWrite(LIFT_STEP_PIN, LOW);
+      printToBoth("✅ 触发下限位：升降高度已归零 (0.0 mm)");
+    } else if (liftMotor.direction == LIFT_UP_DIR && digitalRead(LIFT_LIMIT_MAX_PIN) == LOW) {
+      liftMotor.isRunning = false;
+      liftMotor.remainingSteps = 0;
+      currentLiftMm = LIFT_MAX_MM;
+      digitalWrite(LIFT_STEP_PIN, LOW);
+      printToBoth("⚠️ 触发上限位保护 (700.0 mm)");
+    } else {
+      updateMotor(liftMotor);
+    }
+  }
   updateMotor(rightMotor);
   updateMotor(leftMotor);
   

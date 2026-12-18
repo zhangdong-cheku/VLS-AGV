@@ -44,6 +44,29 @@ Overall dimensions: **`680 mm × 412 mm × 1121 mm`** (L × W × H):
 
 ---
 
+<!-- AISCAD_SECTION_START -->
+## ⚡ AISCAD Parametric CAD (`.scadz`) & Physics Simulation (v1.3.0)
+
+> **Required CAD & Simulation Tool**: All parametric CAD assets and multi-body mechanism assemblies in this repository include native **`.scadz`** archives designed to be opened, customized, and simulated in **[AISCAD (v0.2.1+)](https://github.com/zhangdong-cheku/AISCAD)** (verified with Manifold CSG compilation and `Rapier3D` `18`-node rigid-body dynamics).
+
+<p align="center">
+  <img src="./aiscad/vls_agv_aiscad_sim.gif" alt="VLS-AGV AISCAD Physics Simulation GIF" width="680"/>
+</p>
+
+| `.scadz` Archive | Type | How to Open & Simulate |
+|---|---|---|
+| **[`aiscad/VLS_AGV_AISCAD_Sim.scadz`](./aiscad/VLS_AGV_AISCAD_Sim.scadz)** | **⚡ Multi-Body Physics Simulation Assembly** (`assembly` + `sim.rigid`) | Open in **[AISCAD](https://github.com/zhangdong-cheku/AISCAD)** and click **"▶ Start Physics Simulation"** to run live dynamics (see [`aiscad/README.md`](./aiscad/README.md)) |
+| [`aiscad/agv_cam_and_2020_bracket.scadz`](./aiscad/agv_cam_and_2020_bracket.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
+| [`cad_parametric/agv_cam_and_2020_bracket.scadz`](./cad_parametric/agv_cam_and_2020_bracket.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
+
+### v1.3.0 Engineering Highlights
+- Decoupled dual-board responsibilities: guarded legacy stepper pins in `CameraWebServer.ino` behind `ENABLE_CAM_BOARD_STEPPER=0` so motion is owned exclusively by `esp32s3_stepper_ble.ino`.
+- Added **`LIFT <0..700>` / `HOME_LIFT` (with top/bottom limit-switch interlocks), `TURN <0..360>` turntable PWM, and `ESTOP`** to `esp32s3_stepper_ble.ino`.
+- Added [`软件/xunji/ros2_cmd_vel_bridge.py`](./软件/xunji/ros2_cmd_vel_bridge.py), [`urdf/vls_agv.urdf`](./urdf/vls_agv.urdf), printable camera bracket STL, and ESP32-S3 firmware CI.
+
+---
+<!-- AISCAD_SECTION_END -->
+
 ## Repository Structure
 
 ```text

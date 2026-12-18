@@ -5,8 +5,17 @@
 #include "esp_camera.h"
 #include <WiFi.h>
 
+// ======================================================================
+// v1.3.0 双板职责解耦开关：
+// 默认 0 = 相机板仅负责 OV2640 Wi-Fi MJPEG 图传，底盘/升降/转盘统一由 esp32s3_stepper_ble.ino 负责！
+// ======================================================================
+#ifndef ENABLE_CAM_BOARD_STEPPER
+#define ENABLE_CAM_BOARD_STEPPER 0
+#endif
+
+#if ENABLE_CAM_BOARD_STEPPER
 // ---------------------------------------------------------------------
-// 【新增】BLE 和 FreeRTOS 库引用
+// 【可选旧版】BLE 和 FreeRTOS 库引用
 // ---------------------------------------------------------------------
 #include <BLEDevice.h>
 #include <BLEServer.h>
@@ -15,6 +24,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+
+#endif // ENABLE_CAM_BOARD_STEPPER
 
 // ===========================
 // Select camera model in board_config.h
@@ -31,6 +42,7 @@ const char *password = "YOUR_WIFI_PASSWORD";
 void startCameraServer();
 void setupLedFlash();
 
+#if ENABLE_CAM_BOARD_STEPPER
 //======================================================================
 // PART 2: 【新增】BLE 变量、电机引脚、FreeRTOS 结构体和函数定义
 //======================================================================
@@ -216,6 +228,8 @@ class ServerCallbacks : public BLEServerCallbacks {
 };
 
 
+#endif // ENABLE_CAM_BOARD_STEPPER
+
 //======================================================================
 // PART 3: CameraWebServer.ino 原始 setup() 函数的修改和整合
 //======================================================================
@@ -269,8 +283,9 @@ if (WiFi.status() == WL_CONNECTED) {
 }
 setupLedFlash();
   
+#if ENABLE_CAM_BOARD_STEPPER
  // ---------------------------------------------------------------------
- // B. 【新增】电机引脚初始化和 FreeRTOS 任务启动
+ // B. 【可选】电机引脚初始化和 FreeRTOS 任务启动
  // ---------------------------------------------------------------------
  Serial.println("\n--- Motor/BLE Initialization ---");
  // 初始化所有电机引脚并默认关闭使能
@@ -334,6 +349,7 @@ setupLedFlash();
  Serial.println("初始化完成，系统处于安全状态（使能关闭）");
  Serial.println("==================================================");
 
+#endif // ENABLE_CAM_BOARD_STEPPER
 } // end of setup()
 
 
@@ -342,6 +358,7 @@ setupLedFlash();
 //======================================================================
 
 void loop() {
+#if ENABLE_CAM_BOARD_STEPPER
  // ---------------------------------------------------------------------
  // B. 【新增】BLE 串口转发逻辑
  // ---------------------------------------------------------------------
@@ -378,4 +395,5 @@ void loop() {
 // 函数放在文件末尾，内容保持不变。（您的代码应该有这两个函数，未显示在报错文件中）
 // ---------------------------------------------------------------------
 // startCameraServer()
-// setupLedFlash()
+// setupLedFlash(#endif // ENABLE_CAM_BOARD_STEPPER
+}
