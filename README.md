@@ -1,22 +1,153 @@
+<div align="center">
+
 # VLS-AGV
 
-<p align="center">
-  <img src="./pictures/垂直滑台小车.jpg" width="600" />
-  
-垂直滑台自主机器人小车 VLS-AGV (Vertical Linear Stage AGV)
-针对商用自动导引车(AGV)解决方案成本高的问题，本项目旨在为用户提供一套低成本、可二次开发的开源AGV技术方案。核心亮点是可旋转与可垂直作业组合，支持外接机械臂的开发，在保证性能的同时降低成本，适配中小型仓库物料存取、车间工序转运、实验室样品搬运、零售补货等场景灵活作业。
-自主机器人小车由五大核心层级组成：底盘（移动与减震）、底座（承载）、回转支承（左右方向调节）、直线滑动模组（机械臂上下移动调节），机械臂拓展底座（功能延伸接口）。小车的长宽高尺寸为680 mm×412 mm×1121 mm。
-其中主动轮为编码器计米轮，由步进电机驱动，从动轮为万向转动轮。底盘与承载底座之间用减震弹簧连接，以提高行驶的稳定性。上部结构和所抓取物体的重量通过空心转盘传递到承载底座。空心转盘由舵机控制，使直线滑动模组能够自由旋转，实现AGV叉车的旋转作业能力。直线滑动模组实现AGV叉车的垂直作业能力。机械臂拓展底座用料为工业铝型材，方便移动组装，此拓展层供用户自主开发，从而满足特定需求。
+**垂直滑台自主机器人小车（Vertical Linear Stage AGV）**  
+680 × 412 × 1121 mm 五层模块化架构 · 360° 旋转空心转盘 + 700 mm 滚珠丝杆垂直滑台 · 全套 SolidWorks 装配体与工程图 · 双 ESP32-S3 视觉巡线 & BLE 步进差速控制
 
-In response to the problem of high cost of commercial automatic guided vehicle (AGV) solutions, this project aims to provide users with a set of low-cost and redevelopable open-source AGV technical solutions. The core highlight is the combination of rotatable and vertical operation capabilities, supporting the development of external robotic arms. This ensures performance while reducing costs, making it suitable for flexible operations in scenarios such as material storage and retrieval in small and medium-sized warehouses, process transfer in workshops, sample handling in laboratories, and retail replenishment. The autonomous robot trolley is composed of five core levels: the chassis (for movement and shock absorption), the base (for load-bearing), the slewing bearing (for left and right direction adjustment), the linear sliding module (for up and down movement adjustment of the mechanical arm), and the mechanical arm expansion base (for function extension interface). The dimensions of the car's length, width and height are 680 mm×412 mm× 121 mm. Among them, the driving wheel is the encoder metering wheel, driven by a stepping motor, and the driven wheel is a universal rotating wheel. The chassis and the load-bearing base are connected by shock-absorbing springs to enhance the stability during driving. The weight of the superstructure and the grasped object is transferred to the load-bearing base through the hollow turntable. The hollow turntable is controlled by the servo, enabling the linear sliding module to rotate freely and achieving the rotational operation capability of the AGV forklift. The linear sliding module enables the vertical operation capability of AGV forklifts. The material of the mechanical arm expansion base is industrial aluminum profiles, which is convenient for movement and assembly. This expansion layer is available for users to develop independently to meet specific needs.
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59f00.svg)](./LICENSE)
+[![Dimensions](https://img.shields.io/badge/Size-680%C3%97412%C3%971121%20mm-2563eb.svg)](#五层核心机械架构)
+[![Software](https://img.shields.io/badge/Control-ESP32--S3%20CAM%20%2B%20OpenCV%20%2B%20BLE-0f766e.svg)](#双-esp32-s3-视觉巡线与-ble-步进控制)
+[![Ecosystem](https://img.shields.io/badge/MOOC2.AI-张工的车库-7c3aed.svg)](https://mooc2.ai)
 
-<p align="center">
-  <img src="./pictures/垂直滑台小车.gif" width="600" />
+**简体中文** | [English](./README_EN.md)
 
-## 致谢
-感谢项目组成员李小峰，田许杰在项目迭代与数据处理中做出的贡献，感谢张东老师在项目方案上的精准指导，也感谢项目组其他成员的通力协作。
+</div>
 
-## 加入社区
+---
 
 <p align="center">
-  <img src="./QQ群/QQ群.png" width="400"/>
+  <img src="./pictures/垂直滑台小车.jpg" alt="VLS-AGV 垂直滑台自主机器人小车外观" width="640"/>
+</p>
+
+## 项目简介
+
+**VLS-AGV（Vertical Linear Stage AGV）** 是由 **墨刻具身工场 · 张工的车库 · [MOOC2.AI](https://mooc2.ai)** 开源的低成本、可二次开发移动操作底盘方案（基于 **MIT 协议** 开源）。
+
+针对商用 AGV 与移动升降操作平台成本高、封闭难拓展的痛点，VLS-AGV 创新性地融合 **差速移动减震底盘 + 14 寸空心旋转转盘 + 700 mm 有效行程滚珠丝杆垂直滑台 + 2020 工业铝型材机械臂拓展底座**，可直接搭载 [`6-DOF_Articulated_Robot_ArmV1`](https://github.com/zhangdong-cheku/6-DOF_Articulated_Robot_ArmV1) 或双臂系统，适配仓储货架存取、车间工序转运、实验室样品搬运与具身智能移动操作（Mobile Manipulation）科研教学。
+
+<p align="center">
+  <img src="./pictures/垂直滑台小车.gif" alt="VLS-AGV 移动与升降作业演示" width="640"/>
+</p>
+
+---
+
+## 五层核心机械架构
+
+整机外形尺寸：**`680 mm × 412 mm × 1121 mm`**（长 × 宽 × 高），由下至上分为五大独立模块：
+
+1. **底盘层（移动与减震）**：双主动编码器包胶计米轮（Ø80 mm，周长 250 mm）由 57 步进电机（`2305HS50D8-30`）驱动，配合 2 枚 3 寸刹车万向从动轮及 6 根加粗双簧减震弹簧，兼顾载重与行驶平稳性。
+2. **底座层（承载机架）**：不锈钢圆角矩形管焊接/装配承载框架，承接上部旋转与垂直升降载荷。
+3. **回转支承层（左右旋转）**：14 寸镀锌空心转盘（外径 350 mm）配合 260 kg 大扭矩 775 舵机，实现上部垂直滑台与机械臂的水平回转作业。
+4. **直线滑动模组层（垂直升降）**：GX80 双导轨滚珠丝杆直线模组（有效行程 **700 mm**，57 步进电机驱动），提供宽范围垂直高度调节。
+5. **机械臂拓展层（开放接口）**：采用欧标 2020 工业铝型材框架，方便用户快速固定单臂、双臂、夹爪或各类传感器载荷。
+
+---
+
+## 目录结构
+
+```text
+VLS-AGV/
+├── 三维模型/
+│   ├── 垂直滑台自主机器人小车.SLDASM        # 整车 SolidWorks 总装配体（请保持子目录路径不变）
+│   ├── 底盘与底座/                         # 底盘、底座、57 步进电机与编码器计米轮模型
+│   ├── 减震/                               # 减震弹簧与螺栓组件装配体
+│   ├── 万向轮/                             # 万向从动轮装配体与零件
+│   ├── 转盘/                               # 14 寸空心转盘与直线模组底座装配体
+│   ├── 舵机/                               # 260 kg 大扭矩舵机与舵盘组件
+│   ├── 直线模组/                           # GX80 滚珠丝杆与 57 电机装配体
+│   └── 机械拓展层/                         # 2020 铝型材机械臂拓展底座装配体
+├── 视图/                                   # 5 张 PDF 工程视图（正视图 / 俯视图 / 侧视图 / 后视图 / 外貌图）
+├── Bom表.xls                               # 完整含参考单价与采购链接的机械物料表
+├── 软件/
+│   ├── Readme.docx                         # 图文版硬件接线与软件运行指南
+│   └── xunji/
+│       ├── CameraWebServer/                # ESP32-S3-CAM Wi-Fi 图传与备用步进控制固件
+│       ├── esp32s3_stepper_ble/
+│       │   └── esp32s3_stepper_ble.ino     # ESP32-S3 双步进电机独立 BLE 差速控制固件
+│       ├── camera_stream.py                # Python OpenCV 红色地标视觉巡线 + Bleak BLE 控车上位机
+│       ├── requirements.txt                # Python 依赖清单（opencv-python / numpy / bleak）
+│       └── simple_install.py / install_packages.py  # 一键国内镜像依赖安装脚本
+├── pictures/                               # 整机实拍图与运行 GIF
+├── QQ群/                                   # 开源社区交流群二维码
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+└── LICENSE                                 # MIT 开源许可证
+```
+
+---
+
+## 硬件物料清单（BOM 摘要）
+
+> 完整含紧固件、不锈钢矩形管下料尺寸及采购链接请见 [`Bom表.xls`](./Bom表.xls)。
+
+| 类别 | 名称 | 规格型号 | 数量 | 备注 |
+|---|---|---|---:|---|
+| 驱动轮组 | 编码器包胶计米轮 | Ø80 mm（周长 250 mm），孔径 8 mm | 2 个 | 主动驱动轮 |
+| 驱动电机 | 57 步进电机 + 电驱 | 汉德保 `2305HS50D8-30` + `HDB545E` 驱动器 | 2 套 | 差速驱动主动轮（24V 供电） |
+| 从动减震 | 万向轮 & 减震弹簧 | 3 寸刹车橡胶万向轮 ×2、吊机加粗双簧 ×6 | 1 套 | 支撑与减震 |
+| 旋转机构 | 空心转盘 & 大扭矩舵机 | 14 寸镀锌转盘（Ø350 mm）+ 260 kg 775 舵机套装 | 1 套 | 水平回转作业 |
+| 升降模组 | GX80 直线滑动模组 | 双导轨滚珠丝杆，有效行程 700 mm，配 57 电机 | 1 套 | 垂直高度调节 |
+| 拓展框架 | 工业铝型材 & 矩形管 | 欧标 2020 铝型材（815 mm）+ 角码/槽内件 + 不锈钢矩形管 | 1 套 | 下料长度详见 `Bom表.xls` |
+| 电控视觉 | ESP32-S3 双板套件 | ESP32-S3-CAM ×1（图传）+ ESP32-S3 ×1（BLE 步进控车）+ 24V 电源 | 1 套 | 也可均使用 ESP32-S3-CAM |
+
+---
+
+## 双 ESP32-S3 视觉巡线与 BLE 步进控制
+
+```mermaid
+flowchart LR
+    CAM["ESP32-S3-CAM<br/>Wi-Fi 视频流"] -->|HTTP MJPEG| PC["PC 上位机<br/>camera_stream.py<br/>OpenCV HSV 红色地标偏移计算"]
+    PC -->|"BLE UART (ESP32_Stepper_BLE)<br/>SPEEDL&lt;l&gt;,R&lt;r&gt; / S"| MCU["ESP32-S3<br/>esp32s3_stepper_ble.ino"]
+    MCU -->|STEP/DIR/EN| DRV["双 HDB545E 驱动器<br/>+ 57 步进电机"]
+```
+
+### 1. 步进控制板引脚映射 (`esp32s3_stepper_ble.ino`)
+- **右电机**：`R_STEP_PIN = GPIO 4`，`R_DIR_PIN = GPIO 5`，`R_ENABLE_PIN = GPIO 6`（低电平使能）
+- **左电机**：`L_STEP_PIN = GPIO 12`，`L_DIR_PIN = GPIO 19`，`L_ENABLE_PIN = GPIO 14`（低电平使能）
+- **BLE 参数**：设备名 `ESP32_Stepper_BLE`，Service `4fafc201-1fb5-459e-8fcc-c5c9c331914b`
+
+### 2. 快速运行步骤
+1. **烧录摄像头端**：打开 [`软件/xunji/CameraWebServer/CameraWebServer.ino`](./软件/xunji/CameraWebServer/CameraWebServer.ino)，将 `ssid` 与 `password` 改为你的 2.4GHz Wi-Fi 后上传至 ESP32-S3-CAM，在串口监视器记录其局域网 IP。
+2. **烧录步进底盘端**：打开 [`软件/xunji/esp32s3_stepper_ble/esp32s3_stepper_ble.ino`](./软件/xunji/esp32s3_stepper_ble/esp32s3_stepper_ble.ino) 上传至第二块 ESP32-S3。
+3. **启动视觉巡线上位机**：
+   ```bash
+   cd 软件/xunji
+   pip install -r requirements.txt
+   python camera_stream.py
+   ```
+   支持自动识别地面红色地标纠偏，也可按提示切换至手动命令模式（如 `SPEEDL100,R100`、`S` 急停）。
+
+---
+
+## MOOC2.AI · 墨刻具身工场开源生态
+
+| 类别 | 开源仓库 | 简介 |
+|---|---|---|
+| 参数化 CAD & 仿真 | [AISCAD](https://github.com/zhangdong-cheku/AISCAD) | 开源参数化 3D CAD、`.scadz` 多零件拆装、MuJoCo/Rapier 物理仿真、FEM 与离线 AI 建模工作台 |
+| 移动与整机平台 | **[VLS-AGV](https://github.com/zhangdong-cheku/VLS-AGV)** | **本项目**：垂直滑台自主机器人小车（全套 SolidWorks、工程图与视觉巡线 BLE 控车） |
+| 移动与整机平台 | [Dual-Arm_Wheeled_Robot](https://github.com/zhangdong-cheku/Dual-Arm_Wheeled_Robot) | 双臂轮式具身机器人整机集成路线图 |
+| 机械臂与关节 | [6-DOF_Articulated_Robot_ArmV1](https://github.com/zhangdong-cheku/6-DOF_Articulated_Robot_ArmV1) | 六自由度关节式机械臂（可搭载于本小车 2020 拓展底座） |
+| 机械臂与关节 | [3D-Printed-Cycloidal-Drive-V1](https://github.com/zhangdong-cheku/3D-Printed-Cycloidal-Drive-V1) | 70.115:1 行星摆线复合减速机 |
+| 机械臂与关节 | [3D-Printed-Cycloidal-Drive-V2](https://github.com/zhangdong-cheku/3D-Printed-Cycloidal-Drive-V2) | 225:1 双摆线关节执行器 |
+| 机械臂与关节 | [MOOC2_ROBOT](https://github.com/zhangdong-cheku/MOOC2_ROBOT) | 木克兔桌面具身机械臂 |
+| 末端执行器 | [Multi-Finger-Dexterous-Manipulator](https://github.com/zhangdong-cheku/Multi-Finger-Dexterous-Manipulator) | 10 舵机五指灵巧操作手 |
+| 末端执行器 | [Rotary_Gripper_EE](https://github.com/zhangdong-cheku/Rotary_Gripper_EE) | 旋转手腕开合夹爪末端执行器 |
+| 感知与遥操作 | [Embodied_Perception_Head](https://github.com/zhangdong-cheku/Embodied_Perception_Head) | 仿生多舵机具身感知头 |
+| 感知与遥操作 | [Embodied_Learning_Operator](https://github.com/zhangdong-cheku/Embodied_Learning_Operator) | 4 路 AS5600 具身学习操控器 |
+| 感知与遥操作 | [Hand-Vision-Perception-System](https://github.com/zhangdong-cheku/Hand-Vision-Perception-System) | 手部视觉姿态感知系统 |
+| 感知与遥操作 | [Robotic-Arm-Teleoperation-System](https://github.com/zhangdong-cheku/Robotic-Arm-Teleoperation-System) | 机械臂远程遥操作系统 |
+
+---
+
+## 致谢与社区
+
+感谢项目组成员 **李小峰**、**田许杰** 在结构设计、工程出图与巡线控制开发中的贡献，感谢 **张冬老师** 在项目方案上的精准指导，也感谢项目组其他成员的通力协作。
+
+<p align="center">
+  <img src="./QQ群/QQ群.png" alt="开源社区交流 QQ 群二维码" width="320"/>
+</p>
+
+## 开源协议
+
+本项目基于 **[MIT License](./LICENSE)** 开源。详情请参阅 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [CHANGELOG.md](./CHANGELOG.md)。

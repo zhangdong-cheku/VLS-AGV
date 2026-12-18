@@ -23,9 +23,10 @@
 
 // ===========================
 // Enter your WiFi credentials
+// 请修改为你的 2.4GHz Wi-Fi 名称与密码
 // ===========================
-const char *ssid = "具身智能机器人-2.4G";
-const char *password = "jushen123";
+const char *ssid = "YOUR_WIFI_SSID";
+const char *password = "YOUR_WIFI_PASSWORD";
 
 void startCameraServer();
 void setupLedFlash();
