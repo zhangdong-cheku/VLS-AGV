@@ -197,8 +197,17 @@ last_sent_command = None  # 上次发送的指令内容
 # 创建BLE线程实例
 ble_thread = BLEThread()
 
-# 基础URL设置
-BASE_URL = "http://192.168.0.168:81"
+import os
+import argparse
+
+# 基础URL设置（支持命令行 --camera-url 或环境变量 VLS_AGV_CAMERA_URL 覆盖）
+def _resolve_base_url():
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--camera-url", default=os.environ.get("VLS_AGV_CAMERA_URL", "http://192.168.0.168:81"))
+    args, _ = parser.parse_known_args()
+    return args.camera_url.rstrip("/")
+
+BASE_URL = _resolve_base_url()
 
 # ESP32相机常见的视频流路径列表
 STREAM_PATHS = [

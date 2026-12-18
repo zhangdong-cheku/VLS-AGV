@@ -807,6 +807,15 @@ void loop() {
   整体意思是「上一次设备是连接的」。
   逻辑与（&&）：只有左右两侧同时为 true 时，整个表达式才返回 true。*/
   if (!deviceConnected && oldDeviceConnected) {
+    // 安全急停保护：BLE 断连时立即停止双电机，防止 AGV 在持续运行模式下失控
+    rightMotor.isRunning = false;
+    leftMotor.isRunning = false;
+    rightMotor.remainingSteps = 0;
+    leftMotor.remainingSteps = 0;
+    rightMotor.isContinuousRunning = false;
+    leftMotor.isContinuousRunning = false;
+    digitalWrite(R_STEP_PIN, LOW);
+    digitalWrite(L_STEP_PIN, LOW);
     delay(500);
 
     /* BLEServer：可以理解为"蓝牙服务器"的功能说明书，它定义了ESP32如何作为蓝牙服务器工作的所有规则和能力。 *：

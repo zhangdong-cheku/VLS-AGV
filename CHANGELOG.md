@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.2.0] - 2026-12-18
+
+### 深度代码优化、参数化设计与全套工程方案 / Code, Design & Turnkey Solution Upgrade
+- **代码优化**：在 [`esp32s3_stepper_ble.ino`](./软件/xunji/esp32s3_stepper_ble/esp32s3_stepper_ble.ino) 蓝牙断连回调中新增 **安全急停保护**：一旦 BLE 上位机掉线，立即清除持续运行标志并拉低脉冲引脚，彻底杜绝 1.1 m 高大底盘失控飞车风险。
+- **代码优化**：重构 [`camera_stream.py`](./软件/xunji/camera_stream.py) 去除硬编码 IP，新增 `--camera-url` 命令行参数与 `VLS_AGV_CAMERA_URL` 环境变量支持。
+- **代码优化**：新增差速底盘、GX80 垂直滚珠丝杆与视觉偏移 PID 运动学模块 [`软件/xunji/agv_kinematics.py`](./软件/xunji/agv_kinematics.py) 及 2 项单元测试 [`tests/test_agv_kinematics.py`](./tests/test_agv_kinematics.py)。
+- **设计优化**：新增兼容 `AISCAD` 的参数化模型 `cad_parametric/agv_cam_and_2020_bracket.scad` 与工程设计优化报告 `docs/DESIGN_OPTIMIZATION.md`。
+- **中英文系统说明与全套方案**：新增 `docs/SYSTEM_SPEC_ZH.md`、`docs/SYSTEM_SPEC_EN.md`、`docs/FULL_SOLUTION_ZH.md`、`docs/FULL_SOLUTION_EN.md` 及机读 `bom/BOM.csv`。
+
 ## [v1.1.0] - 2026-12-18
 
 ### 整理与升级 / Repository Upgrade & Standardization
