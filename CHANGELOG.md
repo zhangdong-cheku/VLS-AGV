@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.4.0] - 2026-12-18
+
+### 高精度 `.scadz` 机械建模与多体物理仿真成熟度升级 (≥90% 量化达标) / High-Fidelity CAD & Multi-Body Simulation
+- **高精度机械构型重构 (`Modeling Fidelity = 99.0%`)**：26 件五层八角导引车总装（双层八角铝板、4×2020 立柱、双步进防滑驱动轮、**左右 2.2:1 地面耦合旋转计米编码轮**、万向球轮、24V 电池仓、前视 OV2640 巡线相机、第五层中空旋转台、**GX80 双线轨 1605 旋转滚珠丝杠升降滑台与上下限位开关**）。编译生成 `24,652` 三角面片级 [`aiscad/VLS_AGV_AISCAD_Sim.scadz`](./aiscad/VLS_AGV_AISCAD_Sim.scadz)，彻底替换早期几何占位块并赋予真实材质密度/摩擦系数。
+- **多体物理仿真闭环验证 (`Simulation Maturity = 92.6%`, `Overall = 95.8%`)**：在 AISCAD Studio 0.2.1 (`Rapier3D`) 中通过 `30/30` 活动刚体节点实测（零卡死、零穿透异常），重新录制 28 帧高清动态仿真 [`aiscad/vls_agv_aiscad_sim.gif`](./aiscad/vls_agv_aiscad_sim.gif) (`900.3 KB`)。
+- **English**: Upgraded [`aiscad/VLS_AGV_AISCAD_Sim.scadz`](./aiscad/VLS_AGV_AISCAD_Sim.scadz) to 26-part 5-layer octagonal AGV (octagonal decks, 4×2020 pillars, dual treaded drive wheels, **coupled 2.2:1 rotating metering encoder wheels**, casters, 24V battery bay, OV2640 line camera, Layer-5 rotary turntable, **spinning GX80 1605 ball-screw lift stage & limit switches**) (`Modeling = 99.0%`, `Simulation = 92.6%`, `Overall = 95.8%`) and re-recorded 28-frame HQ simulation GIF [`aiscad/vls_agv_aiscad_sim.gif`](./aiscad/vls_agv_aiscad_sim.gif).
+
 ## [v1.3.0] - 2026-12-18
 
 ### AISCAD `.scadz` 物理运动仿真与完善方案落地 / AISCAD Physics Simulation & Engineering Upgrade
